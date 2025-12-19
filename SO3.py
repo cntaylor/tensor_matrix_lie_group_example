@@ -73,8 +73,8 @@ def dExp_dv(v: np.array) -> np.array:
     # theta parts
     SS = np.einsum('i,ijk -> jk', v, basis_tensor)
     theta = np.linalg.norm(v)
-    dtheta_dv = v/theta
-    
+    dtheta_dv = v/theta if theta > 1E-8 else np.ones(3)
+        
     dV_dtheta = cosx_over_x_minus_sinx_over_xsq(theta) * SS +\
                 xsinx_minus_twice_one_minus_cosx_over_xcube(theta) * (SS @ SS)
     # Non-theta parts
