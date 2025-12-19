@@ -1,6 +1,19 @@
 import SO3
 import numpy as np
 
+'''
+This file contains three main functions:
+    create_X_Y:  Creates simulated data to test out the opimization methods described
+                 in th next two functions and in the paper.  Basically, make two sets of
+                 points, each a rotation away from each other.  Then, find that rotation.
+
+    opt_rotation_dV_dv:  This function takes in two lists of points (Nx3 arrays) and finds the optimal rotation between them.
+                        Corresponds with section 4.2.1 of the paper, the first rotation method (directly using dV_dv).
+
+    opt_rotation_diff_mat:  This function takes in two lists of points (Nx3 arrays) and finds the optimal rotation between them.
+                        Corresponds with section 4.2.1 of the paper, the second rotation method (using a difference matrix D).
+'''
+
 def create_X_Y(n: int = 10, box_size: float = 20.0, noise_sd : float = 0.1, seed: int|None = None) \
             -> (np.ndarray, np.ndarray, np.ndarray):
     '''
