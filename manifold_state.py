@@ -15,7 +15,7 @@ This file contains three main functions:
 '''
 
 def create_X_Y(n: int = 10, box_size: float = 20.0, noise_sd : float = 0.1, seed: int|None = None) \
-            -> (np.ndarray, np.ndarray, np.ndarray):
+            -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     '''
     Creates a cube (box) with each edge of size box_edge, centered on 0.  Then puts n points in the box,
     uniformly distributed.  This truth.  Then creates X by just adding noise to the true points.  Y is
