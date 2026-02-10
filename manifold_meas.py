@@ -66,7 +66,7 @@ def pinv_tens(T: np.ndarray) -> np.ndarray:
 
 def opt_rotations(R_meas: np.ndarray, gyro_meas: np.ndarray, meas_sd: float, gyro_sd: float) -> np.ndarray:
     n = R_meas.shape[0]
-    curr_Vs = R_meas
+    curr_Vs = R_meas.copy()
     curr_vs = np.zeros((n,3)) # TODO:  do I need this?
     for i in range(n):  # To do measurements "on the manifold", need the "v" values
         curr_vs[i] = SO3.Log(curr_Vs[i])
@@ -119,13 +119,36 @@ def opt_rotations(R_meas: np.ndarray, gyro_meas: np.ndarray, meas_sd: float, gyr
     return curr_Vs
 
 if __name__ == "__main__":
-    gyro_sd = 1E-5
-    meas_sd = 1E-3
-    R_meas, gyro_meas, truth = create_measurements(gyro_sig = gyro_sd, meas_sig = meas_sd)
-    Rs_opt = opt_rotations(R_meas, gyro_meas, meas_sd, gyro_sd)
-    print('Printing the 0th and some other random rotation matrix')
-    random_idx = np.random.randint(0, len(R_meas), 1)[0]
-    print("Optimal rotations[0]:\n", Rs_opt[0])
-    print("True rotations[0]:\n", truth[0])
-    print(f"Optimal rotations[{ random_idx }]:\n", Rs_opt[random_idx])
-    print(f"True rotations[{ random_idx }]:\n", truth[random_idx])
+    n_MC = 1000
+    n_states = 16
+    gyro_sd = 1E-3
+    meas_sd = 1E-1
+    
+
+    opt_true_diff = np.zeros((n_MC, n_states, 3))
+    meas_true_diff = np.zeros((n_MC, n_states, 3))
+    from tqdm import tqdm
+    for i in tqdm(range(n_MC), desc='Running MC simulations', total=n_MC):
+        R_meas, gyro_meas, truth = create_measurements(gyro_sig = gyro_sd, meas_sig = meas_sd, n = n_states)
+        Rs_opt = opt_rotations(R_meas, gyro_meas, meas_sd, gyro_sd)
+        for j in range(n_states):
+            opt_true_diff[i,j] = SO3.Log(truth[j].T @ Rs_opt[j])
+            meas_true_diff[i,j] = SO3.Log(R_meas[j].T @ truth[j])
+    
+    print(f'Average log diff true-opt: {np.mean(opt_true_diff)}')
+    print(f'Average log diff meas-true: {np.mean(meas_true_diff)}')
+    print(f'std_log diff true-opt: {np.std(opt_true_diff)}')
+    print(f'std_log diff meas-true: {np.std(meas_true_diff)}')
+    
+    # print('Printing the 0th and some other random rotation matrix')
+    # random_idx = np.random.randint(0, len(R_meas), 1)[0]
+    # print("Measured rotations[0]:\n", R_meas[0])
+    # print("Optimal rotations[0]:\n", Rs_opt[0])
+    # print("True rotations[0]:\n", truth[0])
+    # print("Log diff true-opt[0]:\n", SO3.Log(truth[0].T @ Rs_opt[0]))
+    # print("Log diff meas-opt[0]:\n", SO3.Log(R_meas[0].T @ Rs_opt[0]))
+    # print(f"Measured rotations[{ random_idx }]:\n", R_meas[random_idx])
+    # print(f"Optimal rotations[{ random_idx }]:\n", Rs_opt[random_idx])
+    # print(f"True rotations[{ random_idx }]:\n", truth[random_idx])
+    # print(f"Log diff true-opt[{ random_idx }]:\n", SO3.Log(truth[random_idx].T @ Rs_opt[random_idx]))
+    # print(f"Log diff meas-opt[{ random_idx }]:\n", SO3.Log(R_meas[random_idx].T @ Rs_opt[random_idx]))

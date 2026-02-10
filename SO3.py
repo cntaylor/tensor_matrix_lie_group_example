@@ -41,7 +41,7 @@ def xsinx_minus_twice_one_minus_cosx_over_xcube(x : float) -> float:
     else:
         return (x*sin(x) - 2*(1-cos(x)))/x**3
     
-# Actual SO3 worker functions
+####### Actual SO3 worker functions #######
 
 def Exp(v: np.array) -> np.array:
     '''
@@ -129,7 +129,8 @@ def ut_Exp():
         assert isclose(M[axis_p,axis_pp], -sin(theta)), 'Exp not working as expected'
         assert isclose(M[axis_pp,axis_p], sin(theta)), 'Exp not working as expected'
     #TODO: (maybe)  Think of a good unit test that is more than one axis that is not just
-    # "I know the answer"  Or maybe add a couple "I know the answer"
+    # "I know the answer"  Or maybe add a couple "I know the answer".  Maybe do really small
+    # rotations and make sure you basically get I+[small vector]^  ?
 
 def ut_exp_and_log():
     '''
